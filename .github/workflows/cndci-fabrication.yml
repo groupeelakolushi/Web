@@ -1,0 +1,66 @@
+# Fabriqué par l'atelier du CNDCI : compile le projet sur les machines de GitHub.
+# Lancez-le depuis l'atelier (« Fabriquer ») ou depuis l'onglet Actions du dépôt.
+name: Fabrication (atelier CNDCI)
+on:
+  workflow_dispatch:
+    inputs:
+      cibles:
+        description: 'Ce qu''il faut fabriquer, séparé par des virgules : site'
+        required: true
+        default: 'site'
+      version:
+        description: 'Numéro de version (facultatif) : crée une page de téléchargement permanente'
+        required: false
+        default: ''
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+env:
+  NOM: ${{ github.event.repository.name }}
+  VERSION: ${{ inputs.version }}
+  APP_NOM: 'Web'
+  APP_EDITEUR: 'ben1@gmail.com'
+  APP_DESCRIPTION: ''
+  APP_ICONE: 'icone-application.png'
+jobs:
+  site:
+    name: 'Site en ligne (GitHub Pages)'
+    if: ${{ contains(format(',{0},', inputs.cibles), ',site,') }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: 'Icône et version'
+        run: |
+          mkdir -p icone
+          if [ -n "$APP_ICONE" ] && [ -f "$APP_ICONE" ]; then
+            PY=$(command -v python3 || command -v python)
+            "$PY" -m pip install --quiet pillow
+            echo 'aW1wb3J0IG9zCmZyb20gUElMIGltcG9ydCBJbWFnZQppbSA9IEltYWdlLm9wZW4ob3MuZW52aXJvblsiQVBQX0lDT05FIl0pLmNvbnZlcnQoIlJHQkEiKQpjID0gbWF4KGltLnNpemUpOyBmb25kID0gSW1hZ2UubmV3KCJSR0JBIiwgKGMsIGMpLCAoMCwgMCwgMCwgMCkpOyBmb25kLnBhc3RlKGltLCAoKGMgLSBpbS53aWR0aCkgLy8gMiwgKGMgLSBpbS5oZWlnaHQpIC8vIDIpKTsgaW0gPSBmb25kCmltLnJlc2l6ZSgoNTEyLCA1MTIpLCBJbWFnZS5MQU5DWk9TKS5zYXZlKCJpY29uZS9hcHAucG5nIikKaW0uc2F2ZSgiaWNvbmUvYXBwLmljbyIsIHNpemVzPVsoMTYsIDE2KSwgKDI0LCAyNCksICgzMiwgMzIpLCAoNDgsIDQ4KSwgKDY0LCA2NCksICgxMjgsIDEyOCksICgyNTYsIDI1NildKQp0cnk6CiAgICBpbS5yZXNpemUoKDEwMjQsIDEwMjQpLCBJbWFnZS5MQU5DWk9TKS5zYXZlKCJpY29uZS9hcHAuaWNucyIpCmV4Y2VwdCBFeGNlcHRpb24gYXMgZToKICAgIHByaW50KCJpY25zIDoiLCBlKQpmb3IgZCwgdCBpbiB7Im1kcGkiOiA0OCwgImhkcGkiOiA3MiwgInhoZHBpIjogOTYsICJ4eGhkcGkiOiAxNDQsICJ4eHhoZHBpIjogMTkyfS5pdGVtcygpOgogICAgb3MubWFrZWRpcnMoZiJpY29uZS9hbmRyb2lkL21pcG1hcC17ZH0iLCBleGlzdF9vaz1UcnVlKQogICAgZm9yIG4gaW4gKCJpY19sYXVuY2hlci5wbmciLCAiaWNfbGF1bmNoZXJfcm91bmQucG5nIik6CiAgICAgICAgaW0ucmVzaXplKCh0LCB0KSwgSW1hZ2UuTEFOQ1pPUykuc2F2ZShmImljb25lL2FuZHJvaWQvbWlwbWFwLXtkfS97bn0iKQo=' | base64 -d > icone.py
+            "$PY" icone.py && rm -f icone.py
+            echo "Icône préparée depuis $APP_ICONE"
+          else echo "Pas d'icône choisie : icône par défaut."; fi
+          VN=$(echo "${VERSION#v}" | grep -oE '^[0-9]+(\.[0-9]+){0,3}' || true); [ -n "$VN" ] || VN=1.0.0
+          echo "VN=$VN" >> "$GITHUB_ENV"
+      - name: 'Fabriquer le site'
+        run: |
+          mkdir -p dist site
+          rsync -a --exclude .git --exclude .github --exclude .cndci --exclude site --exclude dist --exclude sortie --exclude icone ./ site/
+          [ ! -f icone/app.ico ] || [ -f site/favicon.ico ] || cp icone/app.ico site/favicon.ico
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'site'
+      - name: 'Mettre en ligne'
+        uses: actions/deploy-pages@v4
+        id: pages
+      - name: 'Rapport'
+        run: |
+          echo 'V2ViCsOJZGl0ZXVyIDogYmVuMUBnbWFpbC5jb20KCldlYiBlbiBsaWduZQotIEFkcmVzc2UgOiBodHRwczovL2dyb3VwZWVsYWtvbHVzaGkuZ2l0aHViLmlvL1dlYi8KLSBMYSBtaXNlIGVuIGxpZ25lIHByZW5kIHVuZSDDoCBkZXV4IG1pbnV0ZXMgYXByw6hzIGxhIGZhYnJpY2F0aW9uLiBMJ2FkcmVzc2Ugc2UgcGFydGFnZSB0ZWxsZSBxdWVsbGUuCi0gU3VyIHVuIGTDqXDDtHQgcHJpdsOpLCBHaXRIdWIgUGFnZXMgZGVtYW5kZSB1biBhYm9ubmVtZW50IEdpdEh1YiBwYXlhbnQuCgpGYWJyaXF1w6kgZGVwdWlzIGwnYXRlbGllciBkdSBDTkRDSS4K' | base64 -d > LISEZMOI.txt
+          { echo "## Site en ligne : $APP_NOM"; echo ""; echo "${{ steps.pages.outputs.page_url }}"; echo ""; sed "s/^/> /" LISEZMOI.txt; } >> "$GITHUB_STEP_SUMMARY"

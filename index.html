@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CNDCI — Accueil</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== EN-TÊTE + MENU ===== -->
+  <header class="entete">
+    <nav class="nav">
+      <a href="#" class="logo">
+        <img src="img/logo_cndci.png" alt="Logo CNDCI">
+        <span>CNDCI</span>
+      </a>
+
+      <!-- Bouton du menu sur mobile -->
+      <button class="bouton-menu" id="boutonMenu" aria-label="Ouvrir le menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <ul class="menu" id="menu">
+        <li><a href="#accueil" class="actif">Accueil</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#apropos">À propos</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===== SECTION ACCUEIL ===== -->
+    <section class="hero" id="accueil">
+      <div class="hero-contenu">
+        <p class="etiquette">Bienvenue</p>
+        <h1>Votre partenaire numérique de confiance</h1>
+        <p class="hero-texte">
+          Nous concevons des solutions simples, rapides et efficaces pour
+          accompagner votre projet, du premier échange jusqu'à la mise en ligne.
+        </p>
+        <div class="hero-actions">
+          <a href="#contact" class="btn btn-principal">Nous contacter</a>
+          <a href="#services" class="btn btn-secondaire">Nos services</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION SERVICES ===== -->
+    <section class="section" id="services">
+      <h2 class="titre-section">Nos services</h2>
+      <div class="grille">
+        <article class="carte">
+          <div class="icone">🎨</div>
+          <h3>Design web</h3>
+          <p>Des interfaces modernes, claires et adaptées à tous les écrans.</p>
+        </article>
+        <article class="carte">
+          <div class="icone">💻</div>
+          <h3>Développement</h3>
+          <p>Des sites rapides et robustes, construits avec des bases solides.</p>
+        </article>
+        <article class="carte">
+          <div class="icone">🚀</div>
+          <h3>Accompagnement</h3>
+          <p>Un suivi personnalisé pour faire évoluer votre projet dans le temps.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== SECTION À PROPOS ===== -->
+    <section class="section section-grise" id="apropos">
+      <h2 class="titre-section">À propos</h2>
+      <p class="texte-centre">
+        Le CNDCI réunit une équipe passionnée qui met son savoir-faire au service
+        de vos idées. Notre objectif : livrer un travail soigné et vous rendre
+        autonome sur vos outils.
+      </p>
+    </section>
+
+    <!-- ===== SECTION CONTACT ===== -->
+    <section class="section" id="contact">
+      <h2 class="titre-section">Contactez-nous</h2>
+      <p class="texte-centre">Une question, un projet ? Écrivez-nous, nous répondons rapidement.</p>
+
+      <form class="formulaire" id="formulaireContact" novalidate>
+        <div class="champ">
+          <label for="nom">Nom complet</label>
+          <input type="text" id="nom" name="nom" placeholder="Votre nom" required>
+          <small class="erreur" data-erreur="nom"></small>
+        </div>
+
+        <div class="champ">
+          <label for="email">Adresse email</label>
+          <input type="email" id="email" name="email" placeholder="vous@exemple.com" required>
+          <small class="erreur" data-erreur="email"></small>
+        </div>
+
+        <div class="champ">
+          <label for="sujet">Sujet</label>
+          <input type="text" id="sujet" name="sujet" placeholder="Objet de votre message" required>
+          <small class="erreur" data-erreur="sujet"></small>
+        </div>
+
+        <div class="champ">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5" placeholder="Écrivez votre message..." required></textarea>
+          <small class="erreur" data-erreur="message"></small>
+        </div>
+
+        <button type="submit" class="btn btn-principal">Envoyer le message</button>
+
+        <!-- Message de confirmation affiché par le script -->
+        <p class="succes" id="messageSucces" hidden>Merci ! Votre message a bien été envoyé.</p>
+      </form>
+    </section>
+  </main>
+
+  <!-- ===== PIED DE PAGE ===== -->
+  <footer class="pied">
+    <p>&copy; 2024 CNDCI — Tous droits réservés.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
